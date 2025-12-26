@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>لوحة الأسطورة | ADMIN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --sidebar: #0a192f; --bg: #020c1b; --gold: #c5a059; }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Cairo'; }
+        body { background: var(--bg); color: white; display: flex; }
+        .sidebar { width: 280px; height: 100vh; background: var(--sidebar); padding: 30px; border-left: 1px solid var(--gold); }
+        .nav-link { display: block; padding: 15px; color: white; text-decoration: none; margin-bottom: 10px; border-radius: 10px; cursor: pointer; }
+        .nav-link:hover, .active { background: var(--gold); color: black; font-weight: 900; }
+        .main { flex: 1; padding: 40px; }
+        table { width: 100%; border-collapse: collapse; background: #112240; border-radius: 15px; overflow: hidden; margin-top: 20px; }
+        th, td { padding: 15px; text-align: right; border-bottom: 1px solid #1d2d44; }
+        .btn { padding: 5px 15px; border-radius: 5px; border: none; cursor: pointer; }
+        .btn-act { background: #27ae60; color: white; }
+        .btn-del { background: #e63946; color: white; }
+        .section { display: none; }
+        .active-sec { display: block; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2 style="color:var(--gold); margin-bottom:40px;">الأسطورة ADMIN</h2>
+        <div class="nav-link active" onclick="showSec('pending-sec', this)">طلبات الانتظار</div>
+        <div class="nav-link" onclick="showSec('users-sec', this)">قاعدة البيانات</div>
+        <div class="nav-link" onclick="showSec('lec-sec', this)">المحاضرات</div>
+    </div>
+
+    <div class="main">
+        <div id="pending-sec" class="section active-sec">
+            <h1>طلبات بانتظار التفعيل ⏳</h1>
+            <table id="p-table">
+                <thead><tr><th>الاسم</th><th>البريد</th><th>الإجراء</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div id="users-sec" class="section">
+            <h1>الطلاب المسجلين 🎓</h1>
+            <table id="u-table">
+                <thead><tr><th>الاسم</th><th>البريد</th><th>الحالة</th><th>الإجراء</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div id="lec-sec" class="section">
+            <h1>رفع المحاضرات</h1>
+            <p style="margin-top:20px; opacity:0.5;">سيتم ربطها بقاعدة البيانات في التحديث القادم.</p>
+        </div>
+    </div>
+
+    <script>
+        function showSec(id, btn) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active-sec'));
+            document.querySelectorAll('.nav-link').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active-sec');
+            btn.classList.add('active');
+            loadData();
+        }
+
+        function loadData() {
+            let db = JSON.parse(localStorage.getItem('users_db') || '[]');
+            const pt = document.querySelector('#p-table tbody');
+            const ut = document.querySelector('#u-table tbody');
+            pt.innerHTML = ''; ut.innerHTML = '';
+
+            db.forEach((u, i) => {
+                if(u.status === 'pending') {
+                    pt.innerHTML += `<tr><td>${u.name}</td><td>${u.email}</td><td><button class="btn btn-act" onclick="update(${i}, 'active')">تفعيل</button></td></tr>`;
+                } else {
+                    ut.innerHTML += `<tr><td>${u.name}</td><td>${u.email}</td><td>نشط</td><td><button class="btn btn-del" onclick="del(${i})">حذف</button></td></tr>`;
+                }
+            });
+        }
+
+        function update(i, status) {
+            let db = JSON.parse(localStorage.getItem('users_db'));
+            db[i].status = status;
+            localStorage.setItem('users_db', JSON.stringify(db));
+            loadData();
+        }
+
+        function del(i) {
+            if(confirm('حذف؟')) {
+                let db = JSON.parse(localStorage.getItem('users_db'));
+                db.splice(i, 1);
+                localStorage.setItem('users_db', JSON.stringify(db));
+                loadData();
+            }
+        }
+
+        window.onload = loadData;
+    </script>
+</body>
+</html>
